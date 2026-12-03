@@ -131,7 +131,7 @@ const processSteps = countMatches(/class="process-step\b/g);
 if (levels !== 6) fail("Expected 6 origin level cards, found " + levels);
 if (projects !== 2) fail("Expected 2 project cards, found " + projects);
 if (certificates !== 9) fail("Expected 9 certificate cards, found " + certificates);
-if (projectTemplates !== 4) fail("Expected 4 project detail templates, found " + projectTemplates);
+if (projectTemplates !== 2) fail("Expected 2 project detail templates, found " + projectTemplates);
 if (dialogs !== 2) fail("Expected 2 preview dialogs, found " + dialogs);
 if (processSteps !== 7) fail("Expected 7 workflow steps, found " + processSteps);
 
