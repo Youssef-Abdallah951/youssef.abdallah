@@ -32,9 +32,7 @@ A persistent HUD shows the current sector, scroll progress, and a back-to-top co
 All four projects are real, with live demos and source repositories.
 
 1. **Convertify** — currency conversion app. React, TypeScript, Vite, Tailwind, Supabase, Capacitor.
-2. **StreetVision AI** — street-scene intelligence. React, TypeScript, Vite, Tailwind, Leaflet, Supabase, Recharts.
-3. **E-commerce** — storefront build. HTML5, CSS3, Bootstrap, JavaScript.
-4. **Youssef Abdallah Gym** — gym landing experience. HTML5, CSS3, JavaScript.
+2. **E-commerce** — storefront build. HTML5, CSS3, Bootstrap, JavaScript.
 
 Each card opens a native `<dialog>` with a screenshot, stack, summary, live link, and repository link.
 

@@ -68,9 +68,7 @@ const requiredFiles = [
     "IBMDesign20260604-31-88naku.pdf",
     "images/IEEE.jfif",
     "projects/convertify.jpg",
-    "projects/streetvision.jpg",
     "projects/ecommerce.jpg",
-    "projects/gym.jpg",
     "images/thumbs/html.jpg",
     "images/thumbs/ibm.jpg",
     "images/thumbs/python.jpg",
@@ -195,14 +193,10 @@ if (insecure.length) {
 }
 
 const expectedLinks = [
-    "https://convertivy.lovable.app/",
-    "https://github.com/Youssef-Abdallah951/convertivy-9379ffa1.git",
-    "https://street-vision-ai.vercel.app/",
-    "https://github.com/Youssef-Abdallah951/Street-Vision-Ai.git",
+    "https://convertify-app-nine.vercel.app/",
+    "https://github.com/Youssef-Abdallah951/convertify.git",
     "https://youssef-abdallah951.github.io/e-commerce/",
     "https://github.com/Youssef-Abdallah951/e-commerce.git",
-    "https://youssef-abdallah951.github.io/Youssef-abdallah-gym/",
-    "https://github.com/Youssef-Abdallah951/Youssef-abdallah-gym.git",
     "https://github.com/Youssef-Abdallah951",
     "https://www.linkedin.com/in/youssef-abdallah-5853b7379",
     "https://wa.me/201202382205",
