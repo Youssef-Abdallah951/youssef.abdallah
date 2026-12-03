@@ -241,11 +241,16 @@
     const introProgress = document.getElementById("introProgress");
     const skipIntro = document.getElementById("skipIntro");
 
+    let introStarted = false;
     let introFinished = false;
+    let introCompleting = false;
     let introStart = performance.now();
     let progressTarget = 0;
     let progressValue = 0;
     let progressFrame = 0;
+    let introFinishTimer = 0;
+    let introSafetyTimer = 0;
+    let introSkipTimer = 0;
 
     const statusSteps = [
         { at: 0, text: "INITIALIZING WORLD" },
@@ -272,6 +277,13 @@
         if (introStatus) introStatus.textContent = statusFor(value);
     }
 
+    function cancelProgressAnimation() {
+        if (progressFrame) {
+            window.cancelAnimationFrame(progressFrame);
+            progressFrame = 0;
+        }
+    }
+
     function animateProgress() {
         progressFrame = 0;
         progressValue += (progressTarget - progressValue) * 0.16;
@@ -288,19 +300,40 @@
     }
 
     function setProgress(target) {
-        progressTarget = clamp(target, 0, 100);
+        const next = clamp(target, 0, 100);
+        progressTarget = Math.max(progressTarget, next);
 
-        if (!progressFrame) {
+        if (progressValue !== progressTarget && !progressFrame) {
             progressFrame = window.requestAnimationFrame(animateProgress);
+        }
+    }
+
+    function clearIntroTimers() {
+        if (introFinishTimer) {
+            window.clearTimeout(introFinishTimer);
+            introFinishTimer = 0;
+        }
+        if (introSafetyTimer) {
+            window.clearTimeout(introSafetyTimer);
+            introSafetyTimer = 0;
+        }
+        if (introSkipTimer) {
+            window.clearTimeout(introSkipTimer);
+            introSkipTimer = 0;
         }
     }
 
     function finishIntro(skipped) {
         if (introFinished) return;
         introFinished = true;
+        introCompleting = true;
+
+        clearIntroTimers();
+        cancelProgressAnimation();
 
         if (intro) {
-            setProgress(100);
+            progressTarget = 100;
+            progressValue = 100;
             paintProgress(100);
             intro.classList.add("is-done");
             intro.setAttribute("aria-hidden", "true");
@@ -326,34 +359,174 @@
     }
 
     function skipIntroNow() {
-        if (!intro || introFinished) return;
+        if (!intro || introFinished || introCompleting) return;
+        introCompleting = true;
+
+        clearIntroTimers();
+        cancelProgressAnimation();
+
+        progressTarget = 100;
+        progressValue = 100;
         paintProgress(100);
-        window.setTimeout(function () {
+
+        introSkipTimer = window.setTimeout(function () {
             finishIntro(true);
         }, 120);
     }
 
-    function waitForImage(image) {
-        if (!image) return Promise.resolve();
-        if (image.complete && image.naturalWidth > 0) return Promise.resolve();
-
+    function withTimeout(promise, timeoutMs, label) {
         return new Promise(function (resolve) {
-            image.addEventListener("load", resolve, { once: true });
-            image.addEventListener("error", resolve, { once: true });
+            let settled = false;
+            const timer = window.setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                if (window.console && console.warn) {
+                    console.warn("YOUSSEF.EXE boot wait timed out:", label);
+                }
+                resolve({ ok: false, label: label, reason: "timeout" });
+            }, timeoutMs);
+
+            Promise.resolve(promise).then(
+                function () {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    resolve({ ok: true, label: label });
+                },
+                function (error) {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    if (window.console && console.warn) {
+                        console.warn("YOUSSEF.EXE optional asset failed:", label, error);
+                    }
+                    resolve({ ok: false, label: label, reason: "error" });
+                }
+            );
         });
     }
 
-    function waitForWindowLoad() {
-        if (document.readyState === "complete") return Promise.resolve();
+    function waitForDomReady(timeoutMs) {
+        if (document.readyState !== "loading") {
+            return Promise.resolve({ ok: true, label: "dom" });
+        }
 
         return new Promise(function (resolve) {
-            window.addEventListener("load", resolve, { once: true });
+            let settled = false;
+
+            function done(ok, reason) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                document.removeEventListener("DOMContentLoaded", onReady);
+                if (!ok && window.console && console.warn) {
+                    console.warn("YOUSSEF.EXE DOMContentLoaded timed out:", reason);
+                }
+                resolve({ ok: ok, label: "dom", reason: reason });
+            }
+
+            function onReady() {
+                done(true);
+            }
+
+            const timer = window.setTimeout(function () {
+                done(false, "timeout");
+            }, timeoutMs);
+
+            document.addEventListener("DOMContentLoaded", onReady, { once: true });
         });
     }
 
-    function bootIntro() {
+    function waitForImage(image, timeoutMs) {
+        if (!image) return Promise.resolve({ ok: true, label: "hero-image" });
+
+        if (image.complete) {
+            const loaded = image.naturalWidth > 0;
+            if (!loaded && window.console && console.warn) {
+                console.warn("YOUSSEF.EXE optional hero image failed to load:", image.currentSrc || image.src);
+            }
+            return Promise.resolve({ ok: loaded, label: "hero-image", reason: loaded ? "cached" : "error" });
+        }
+
+        return new Promise(function (resolve) {
+            let settled = false;
+
+            function done(ok, reason) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                image.removeEventListener("load", onLoad);
+                image.removeEventListener("error", onError);
+                if (!ok && window.console && console.warn) {
+                    console.warn("YOUSSEF.EXE optional hero image wait ended:", reason);
+                }
+                resolve({ ok: ok, label: "hero-image", reason: reason });
+            }
+
+            function onLoad() {
+                done(true, "loaded");
+            }
+
+            function onError() {
+                done(false, "error");
+            }
+
+            const timer = window.setTimeout(function () {
+                done(false, "timeout");
+            }, timeoutMs);
+
+            image.addEventListener("load", onLoad, { once: true });
+            image.addEventListener("error", onError, { once: true });
+        });
+    }
+
+    function waitForFonts(timeoutMs) {
+        if (!document.fonts || !document.fonts.ready) {
+            return Promise.resolve({ ok: true, label: "fonts" });
+        }
+
+        return withTimeout(document.fonts.ready, timeoutMs, "fonts");
+    }
+
+    function waitForWindowLoad(timeoutMs) {
+        if (document.readyState === "complete") {
+            return Promise.resolve({ ok: true, label: "window-load" });
+        }
+
+        return new Promise(function (resolve) {
+            let settled = false;
+
+            function done(ok, reason) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                window.removeEventListener("load", onLoad);
+                if (!ok && window.console && console.warn) {
+                    console.warn("YOUSSEF.EXE window load wait timed out; continuing.");
+                }
+                resolve({ ok: ok, label: "window-load", reason: reason });
+            }
+
+            function onLoad() {
+                done(true, "loaded");
+            }
+
+            const timer = window.setTimeout(function () {
+                done(false, "timeout");
+            }, timeoutMs);
+
+            window.addEventListener("load", onLoad, { once: true });
+        });
+    }
+
+    function bootIntro(coreInitTask) {
+        if (introStarted) return;
+        introStarted = true;
+
         if (!intro) {
-            body.classList.add("is-loaded");
+            Promise.resolve(coreInitTask).then(function () {
+                body.classList.add("is-loaded");
+            });
             return;
         }
 
@@ -362,30 +535,31 @@
         paintProgress(0);
 
         const heroImage = document.querySelector(".portrait-frame img");
-        const tasks = [waitForWindowLoad()];
-
-        if (heroImage) tasks.push(waitForImage(heroImage));
-        if (document.fonts && document.fonts.ready) tasks.push(document.fonts.ready);
+        const tasks = [
+            Promise.resolve(coreInitTask),
+            waitForDomReady(2500),
+            waitForImage(heroImage, 2500),
+            waitForFonts(2000),
+            waitForWindowLoad(2500),
+        ];
 
         let resolved = 0;
-        let completed = false;
-
         const total = tasks.length;
 
         const settle = function () {
-            resolved += 1;
+            if (introFinished || introCompleting) return;
+
+            resolved = Math.min(total, resolved + 1);
             setProgress((resolved / total) * 100);
 
-            if (resolved >= total && !completed) {
-                completed = true;
+            if (resolved >= total) {
+                introCompleting = true;
 
                 const elapsed = performance.now() - introStart;
                 const minimum = prefersReducedMotion.matches ? 320 : 1150;
                 const wait = Math.max(0, minimum - elapsed);
 
-                window.setTimeout(function () {
-                    setProgress(100);
-                    paintProgress(100);
+                introFinishTimer = window.setTimeout(function () {
                     finishIntro(false);
                 }, wait + 320);
             }
@@ -395,10 +569,15 @@
             Promise.resolve(task).then(settle, settle);
         });
 
-        /* Safety net: the intro must never trap the page. */
-        window.setTimeout(function () {
-            if (!introFinished) finishIntro(false);
-        }, 7000);
+        /* Safety net: guarantee transition to the homepage even if animations or timers stall. */
+        introSafetyTimer = window.setTimeout(function () {
+            if (!introFinished) {
+                if (window.console && console.warn) {
+                    console.warn("YOUSSEF.EXE boot safety timeout reached; completing intro.");
+                }
+                finishIntro(false);
+            }
+        }, 5500);
     }
 
     if (skipIntro) skipIntro.addEventListener("click", skipIntroNow);
@@ -1239,6 +1418,8 @@
             }
 
             try {
+                ensureEmailJsInit();
+
                 if (!window.emailjs || typeof window.emailjs.send !== "function") {
                     throw new Error("Email service unavailable");
                 }
@@ -2145,22 +2326,52 @@
        INITIALIZATION
        ============================================================ */
 
-    if (window.emailjs && typeof window.emailjs.init === "function") {
-        window.emailjs.init("5puN63s5wiSnXbp3p");
+    let emailJsInitialized = false;
+
+    function ensureEmailJsInit() {
+        if (emailJsInitialized) return true;
+
+        if (window.emailjs && typeof window.emailjs.init === "function") {
+            window.emailjs.init("5puN63s5wiSnXbp3p");
+            emailJsInitialized = true;
+            return true;
+        }
+
+        return false;
     }
 
-    setAccent(currentAccent(), false);
-    setMotion(currentMotion(), false);
-    setAmbient(currentAmbient(), false);
+    function runCoreInit() {
+        try {
+            ensureEmailJsInit();
 
-    World.resize();
-    syncWorld();
+            setAccent(currentAccent(), false);
+            setMotion(currentMotion(), false);
+            setAmbient(currentAmbient(), false);
 
-    bootIntro();
+            World.resize();
+            syncWorld();
+            updateScrollUI();
 
-    updateScrollUI();
+            return Promise.resolve({ ok: true, label: "core" });
+        } catch (error) {
+            if (window.console && console.error) {
+                console.error("YOUSSEF.EXE initialization error:", error);
+            }
 
-    window.addEventListener("load", updateScrollUI, { once: true });
+            document.querySelectorAll(".reveal").forEach(function (element) {
+                element.classList.add("is-visible");
+            });
+
+            return Promise.resolve({ ok: false, label: "core", error: error });
+        }
+    }
+
+    bootIntro(runCoreInit());
+
+    window.addEventListener("load", function () {
+        ensureEmailJsInit();
+        updateScrollUI();
+    }, { once: true });
 
     if (prefersReducedMotion.addEventListener) {
         prefersReducedMotion.addEventListener("change", function (event) {

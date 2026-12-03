@@ -354,6 +354,10 @@ footer {
     pointer-events: none;
 }
 
+.intro[hidden] {
+    display: none;
+}
+
 .intro-grid {
     position: absolute;
     inset: 0;
