@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Youssef.EXE">
+    <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5ef2ff"/>
+            <stop offset="1" stop-color="#2f7bff"/>
+        </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="8" fill="#04050a"/>
+    <rect x="4.5" y="4.5" width="55" height="55" rx="5" fill="none" stroke="#5ef2ff" stroke-opacity=".35"/>
+    <path d="M18 17h9.2l5.1 10.4L37.6 17h8.8L35.6 35.2V47h-7.4V35.2L18 17Z" fill="url(#g)"/>
+    <rect x="47" y="46" width="5" height="5" fill="#5ef2ff"/>
+</svg>

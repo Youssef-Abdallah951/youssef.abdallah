@@ -1,447 +1,1197 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="sky">
+<html lang="en" data-accent="cyan" data-motion="full" data-ambient="on">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Youssef Abdallah — Front-End Developer & Designer. Portfolio showcasing projects, skills and certificates." />
-    <meta name="theme-color" content="#0a0a0a" id="meta-theme-color" />
-    <title>Youssef Abdallah — Front-End Developer</title>
+    <meta name="description" content="YOUSSEF.EXE — the cinematic portfolio of Youssef Abdallah, a front-end developer building clean, responsive and user-centric web experiences." />
+    <meta name="theme-color" content="#04050a" id="meta-theme-color" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="YOUSSEF.EXE — Front-End Developer" />
+    <meta property="og:description" content="PLAYER 1 · YOUSSEF.EXE. A cinematic, game-inspired developer portfolio. Explore the origin story, project arcade, arsenal, achievements and workflow." />
+    <meta property="og:image" content="https://youssef-abdallah.vercel.app/profile.jpg" />
+    <meta property="og:url" content="https://youssef-abdallah.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="YOUSSEF.EXE — Front-End Developer" />
+    <meta name="twitter:description" content="A cinematic, game-inspired developer portfolio by Youssef Abdallah." />
+    <meta name="twitter:image" content="https://youssef-abdallah.vercel.app/profile.jpg" />
+    <title>YOUSSEF.EXE — Front-End Developer</title>
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://youssef-abdallah.vercel.app/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add("js");
+            var aliases = { sky: "cyan", green: "emerald", purple: "violet", pink: "violet", orange: "amber" };
+            var valid = ["cyan", "blue", "violet", "emerald", "amber"];
+            try {
+                var accent = localStorage.getItem("youssef-accent") || localStorage.getItem("portfolio-accent") || "cyan";
+                accent = aliases[accent] || accent;
+                root.setAttribute("data-accent", valid.indexOf(accent) > -1 ? accent : "cyan");
+                var motion = localStorage.getItem("youssef-motion");
+                if (motion === "reduced" || (!motion && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+                    root.setAttribute("data-motion", "reduced");
+                }
+                if (localStorage.getItem("youssef-ambient") === "off") {
+                    root.setAttribute("data-ambient", "off");
+                }
+            } catch (e) { /* storage unavailable */ }
+        }());
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Youssef Abdallah",
+        "jobTitle": "Front-End Developer",
+        "description": "Student at WE School for Applied Technology, majoring in Programming. Front-end developer building clean, responsive, user-centric web experiences.",
+        "url": "https://youssef-abdallah.vercel.app/",
+        "image": "https://youssef-abdallah.vercel.app/profile.jpg",
+        "address": { "@type": "PostalAddress", "addressLocality": "Alexandria", "addressCountry": "EG" },
+        "sameAs": [
+            "https://github.com/Youssef-Abdallah951",
+            "https://www.linkedin.com/in/youssef-abdallah-5853b7379",
+            "https://www.facebook.com/share/1JaL5Rab8q/"
+        ],
+        "knowsAbout": ["HTML", "CSS", "JavaScript", "Bootstrap", "Tailwind CSS", "React.js", "PHP", "Python", "C++", "Git", "GitHub"]
+    }
+    </script>
 </head>
 <body>
-    <!-- Progress bar -->
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="fx-grid" aria-hidden="true"></div>
+    <div class="fx-scan" aria-hidden="true"></div>
+    <div class="fx-vignette" aria-hidden="true"></div>
+    <div class="fx-noise" aria-hidden="true"></div>
     <div id="scroll-progress" aria-hidden="true"></div>
 
-    <!-- Back to top -->
-    <button id="back-to-top" class="back-to-top" aria-label="Back to top">
-        <i class="fas fa-arrow-up-long" aria-hidden="true"></i>
-    </button>
-
-    <!-- Theme settings -->
-    <div id="settingsOverlay" class="settings-overlay" hidden></div>
-    <aside
-        id="settingsPanel"
-        class="settings-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settingsTitle"
-        hidden
-    >
-        <div class="settings-head">
-            <h2 id="settingsTitle">Settings</h2>
-            <button id="settingsClose" class="settings-close" aria-label="Close settings">
-                <i class="fas fa-xmark" aria-hidden="true"></i>
-            </button>
+    <!-- ===== INTRO / BOOT SEQUENCE ===== -->
+    <div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="Youssef.EXE intro loading screen">
+        <div class="intro-grid" aria-hidden="true"></div>
+        <div class="intro-top">
+            <span>PLAYER 1 // SYSTEM BOOT</span>
+            <span>ALEXANDRIA · EG</span>
         </div>
-        <p class="settings-sub">Customize your browsing experience.</p>
-
-        <div class="settings-group">
-            <span class="settings-label" id="colorLabel">Website Colors</span>
-            <div class="swatches" role="radiogroup" aria-labelledby="colorLabel">
-                <button type="button" class="swatch" role="radio" data-color="sky" aria-checked="true" aria-label="Sky Blue" title="Sky Blue" style="--sw1: #0e98bb; --sw2: #1aaa9e;"><span class="swatch-check" aria-hidden="true"><i class="fas fa-check"></i></span></button>
-                <button type="button" class="swatch" role="radio" data-color="green" aria-checked="false" aria-label="Green" title="Green" style="--sw1: #15803d; --sw2: #16a34a;"><span class="swatch-check" aria-hidden="true"><i class="fas fa-check"></i></span></button>
-                <button type="button" class="swatch" role="radio" data-color="purple" aria-checked="false" aria-label="Purple" title="Purple" style="--sw1: #7c3aed; --sw2: #9333ea;"><span class="swatch-check" aria-hidden="true"><i class="fas fa-check"></i></span></button>
-                <button type="button" class="swatch" role="radio" data-color="pink" aria-checked="false" aria-label="Pink" title="Pink" style="--sw1: #be185d; --sw2: #db2777;"><span class="swatch-check" aria-hidden="true"><i class="fas fa-check"></i></span></button>
-                <button type="button" class="swatch" role="radio" data-color="orange" aria-checked="false" aria-label="Orange" title="Orange" style="--sw1: #c2410c; --sw2: #ea580c;"><span class="swatch-check" aria-hidden="true"><i class="fas fa-check"></i></span></button>
-                <p class="swatch-name">Selected: <strong id="swatchName">Sky Blue</strong></p>
+        <div class="intro-center">
+            <p class="intro-kicker">PLAYER 1</p>
+            <p class="intro-title">YOUSSEF<span>.EXE</span></p>
+            <div class="intro-boot">
+                <div class="intro-bar" role="progressbar" aria-label="Loading portfolio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="introProgress">
+                    <span id="introBar"></span>
+                </div>
+                <div class="intro-meta">
+                    <span id="introStatus">INITIALIZING WORLD</span>
+                    <span id="introPercent">0%</span>
+                </div>
             </div>
         </div>
-
-        <div class="settings-group">
-            <span class="settings-label" id="modeLabel">Appearance</span>
-            <div class="mode-toggle" role="group" aria-labelledby="modeLabel">
-                <button type="button" id="modeLight" class="mode-btn" aria-pressed="false"><i class="fas fa-sun" aria-hidden="true"></i> Light</button>
-                <button type="button" id="modeDark" class="mode-btn" aria-pressed="false"><i class="fas fa-moon" aria-hidden="true"></i> Dark</button>
-            </div>
+        <div class="intro-bottom">
+            <p>FRONT-END DEVELOPER · WE SCHOOL FOR APPLIED TECHNOLOGY</p>
+            <button id="skipIntro" class="skip-btn" type="button">SKIP INTRO <span>[ESC]</span></button>
         </div>
-    </aside>
+    </div>
 
-    <!-- Navigation -->
-    <header>
+    <!-- ===== HEADER / HUD ===== -->
+    <header id="siteHeader">
         <nav class="nav" aria-label="Primary">
-            <a href="#home" class="brand">
-                <span class="brand-badge">Y</span>
+            <a href="#home" class="brand" aria-label="Youssef.EXE — home">
+                <span class="brand-mark">Y</span>
+                <span class="brand-copy">
+                    <strong>YOUSSEF<span>.EXE</span></strong>
+                    <small>FRONT-END / PLAYER 01</small>
+                </span>
             </a>
 
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
-                <span></span><span></span><span></span>
-            </button>
-
-            <div class="nav-controls">
-                <div class="links" id="navLinks">
-                    <a href="#home">Home</a>
-                    <a href="#about">About</a>
-                    <a href="#project">Projects</a>
-                    <a href="#certificates">Certificates</a>
-                    <a href="#contact">Contact</a>
+            <div class="nav-links" id="navLinks">
+                <a href="#origin"><span>01</span> ORIGIN</a>
+                <a href="#arcade"><span>02</span> ARCADE</a>
+                <a href="#arsenal"><span>03</span> ARSENAL</a>
+                <a href="#achievements"><span>04</span> ACHIEVEMENTS</a>
+                <a href="#process"><span>05</span> PROCESS</a>
+                <a href="#contact"><span>06</span> CONTACT</a>
+                <div class="nav-meta">
+                    <span class="status-dot"></span>
+                    <span>AVAILABLE FOR NEW QUESTS</span>
                 </div>
+            </div>
 
-                <button
-                    id="themeToggle"
-                    class="theme-toggle"
-                    aria-label="Switch to light mode"
-                    title="Toggle light/dark mode"
-                >
-                    <i class="fas fa-moon" id="themeIcon" aria-hidden="true"></i>
+            <div class="nav-actions">
+                <button id="settingsBtn" class="icon-btn" type="button" aria-label="Open system settings" aria-expanded="false" aria-controls="settingsPanel" title="System settings">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
                 </button>
-                <button
-                    id="settingsBtn"
-                    class="settings-btn"
-                    aria-label="Open theme settings"
-                    aria-expanded="false"
-                    aria-controls="settingsPanel"
-                    title="Theme settings"
-                >
-                    <i class="fas fa-gear" aria-hidden="true"></i>
+                <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+                    <span></span><span></span><span></span>
                 </button>
             </div>
         </nav>
     </header>
 
-    <main>
-        <!-- Hero -->
-        <section id="home" class="hero reveal">
-            <div class="hero-text">
-                <span class="eyebrow"><span class="dot"></span> Available for opportunities</span>
-                <h2 class="hero-title">Youssef Abdallah</h2>
-                <p class="hero-role">Front-End Developer</p>
-                <p class="hero-desc">
+    <aside class="sector-hud" aria-hidden="true">
+        <span class="sector-label">SECTOR</span>
+        <span class="sector-current" id="sectorCurrent">00</span>
+        <span class="sector-rule"></span>
+        <span class="sector-total">06</span>
+        <span class="sector-name" id="sectorName">PLAYER</span>
+    </aside>
+
+    <main id="main">
+        <!-- ===== HERO ===== -->
+        <section id="home" class="hero" aria-labelledby="heroTitle">
+            <div class="hero-copy">
+                <p class="eyebrow boot-reveal"><span class="status-dot"></span> PLAYER 1 · AVAILABLE FOR NEW QUESTS</p>
+                <h1 id="heroTitle" class="hero-title">
+                    <span class="hero-line"><span>YOUSSEF</span></span>
+                    <span class="hero-line hero-line-outline"><span>ABDALLAH</span></span>
+                </h1>
+                <p class="hero-role boot-reveal">FRONT-END DEVELOPER</p>
+                <p class="hero-desc boot-reveal">
                     Student at WE School for Applied Technology, majoring in Programming.
                     I build clean, responsive, and user-centric web experiences.
                 </p>
-                <div class="hero-actions">
-                    <a href="#contact" class="btn btn-primary">Get In Touch</a>
-                    <a href="#project" class="btn btn-ghost">View Work</a>
+                <div class="hero-actions boot-reveal">
+                    <a href="#contact" class="btn btn-primary">START A PROJECT <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    <a href="#arcade" class="btn btn-ghost">ENTER THE ARCADE <i class="fa-solid fa-gamepad" aria-hidden="true"></i></a>
                 </div>
-                <div class="hero-socials">
-                    <a href="https://github.com/Youssef-Abdallah951" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                    <a href="https://www.linkedin.com/in/youssef-abdallah-5853b7379?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="https://www.facebook.com/share/1JaL5Rab8q/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <div class="hero-socials boot-reveal">
+                    <a href="https://github.com/Youssef-Abdallah951" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                    <a href="https://www.linkedin.com/in/youssef-abdallah-5853b7379?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+                    <a href="https://www.facebook.com/share/1JaL5Rab8q/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                    <a href="https://wa.me/201202382205" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
                 </div>
             </div>
-            <div class="hero-visual">
-                <div class="hero-glow" aria-hidden="true"></div>
-                <img src="./profile.jpg" alt="Illustration of a front-end developer at work" loading="eager" />
+
+            <div class="hero-visual-wrap boot-reveal">
+                <div class="hero-visual" data-tilt>
+                    <div class="orbit orbit-a" aria-hidden="true"></div>
+                    <div class="orbit orbit-b" aria-hidden="true"></div>
+                    <span class="orbit-node node-a" aria-hidden="true"></span>
+                    <span class="orbit-node node-b" aria-hidden="true"></span>
+                    <div class="portrait-frame">
+                        <img src="./profile.jpg" alt="Youssef Abdallah" width="1200" height="1200" fetchpriority="high" />
+                        <span class="portrait-tint" aria-hidden="true"></span>
+                        <span class="portrait-scan" aria-hidden="true"></span>
+                        <span class="corner corner-tl" aria-hidden="true"></span>
+                        <span class="corner corner-tr" aria-hidden="true"></span>
+                        <span class="corner corner-bl" aria-hidden="true"></span>
+                        <span class="corner corner-br" aria-hidden="true"></span>
+                    </div>
+                    <div class="hud hud-top"><span class="status-dot"></span> PLAYER_01 // ACTIVE</div>
+                    <div class="hud hud-left">CLASS: FRONT-END</div>
+                    <div class="hud hud-bottom">ORIGIN: ALEXANDRIA, EG</div>
+                </div>
+            </div>
+
+            <div class="hero-stats boot-reveal">
+                <div class="hero-stat"><strong>04</strong><span>FEATURED BUILDS</span></div>
+                <div class="hero-stat"><strong>09</strong><span>CREDENTIALS</span></div>
+                <div class="hero-stat"><strong>11</strong><span>CORE TECHNOLOGIES</span></div>
+                <div class="hero-stat"><strong>&infin;</strong><span>ROOM TO BUILD</span></div>
+            </div>
+
+            <a class="scroll-cue" href="#origin">
+                <span>SCROLL TO BEGIN</span>
+                <span class="scroll-line" aria-hidden="true"></span>
+            </a>
+        </section>
+
+        <!-- ===== ORIGIN ===== -->
+        <section id="origin" class="section section-origin" aria-labelledby="originTitle">
+            <div class="section-intro reveal">
+                <div class="section-index">
+                    <span class="section-num">01</span>
+                    <span class="section-label">ORIGIN</span>
+                </div>
+                <div class="section-heading">
+                    <p class="section-kicker">THE STORY SO FAR</p>
+                    <h2 id="originTitle" class="section-title">SIX LEVELS.<br><span>ONE PLAYER.</span></h2>
+                    <p class="section-desc">
+                        The path so far, told as levels. A chapter-based retelling of the real milestones
+                        that shaped the build — not a dated timeline, and not a finished story.
+                    </p>
+                </div>
+            </div>
+
+            <div class="origin-track" id="originTrack">
+                <div class="origin-line" aria-hidden="true"><span class="origin-line-fill"></span></div>
+                <div class="origin-levels">
+                    <article class="level-card reveal" data-level="01">
+                        <div class="level-marker" aria-hidden="true"><span>01</span></div>
+                        <div class="level-card-inner">
+                            <p class="level-label">LEVEL 01 <span>// FIRST BOOT</span></p>
+                            <h3>THE BEGINNING</h3>
+                            <p>
+                                The first spark: a fascination with technology and a need to understand
+                                what happens behind the screen. That curiosity became the reason to start building.
+                            </p>
+                            <div class="level-tags"><span>CURIOSITY</span><span>TECHNOLOGY</span></div>
+                        </div>
+                    </article>
+
+                    <article class="level-card reveal" data-level="02">
+                        <div class="level-marker" aria-hidden="true"><span>02</span></div>
+                        <div class="level-card-inner">
+                            <p class="level-label">LEVEL 02 <span>// THE ACADEMY</span></p>
+                            <h3>THE LEARNING PHASE</h3>
+                            <p>
+                                At WE School for Applied Technology, majoring in Programming, the curiosity
+                                found a structure. Fundamentals, practice, and a clear direction forward.
+                            </p>
+                            <div class="level-tags"><span>WE SCHOOL</span><span>PROGRAMMING</span></div>
+                        </div>
+                    </article>
+
+                    <article class="level-card reveal" data-level="03">
+                        <div class="level-marker" aria-hidden="true"><span>03</span></div>
+                        <div class="level-card-inner">
+                            <p class="level-label">LEVEL 03 <span>// FIRST COMPILE</span></p>
+                            <h3>THE FIRST CODE</h3>
+                            <p>
+                                HTML, CSS and JavaScript became the first tools. Layouts, interactions,
+                                and the first moments where an idea turned into something visible in the browser.
+                            </p>
+                            <div class="level-tags"><span>HTML</span><span>CSS</span><span>JAVASCRIPT</span></div>
+                        </div>
+                    </article>
+
+                    <article class="level-card reveal" data-level="04">
+                        <div class="level-marker" aria-hidden="true"><span>04</span></div>
+                        <div class="level-card-inner">
+                            <p class="level-label">LEVEL 04 <span>// FIRST SHIP</span></p>
+                            <h3>THE FIRST PROJECTS</h3>
+                            <p>
+                                Practice turned into complete pages and interfaces. Responsive layouts,
+                                reusable patterns, and the habit of checking every screen size before calling it done.
+                            </p>
+                            <div class="level-tags"><span>RESPONSIVE</span><span>UI</span><span>DETAILS</span></div>
+                        </div>
+                    </article>
+
+                    <article class="level-card reveal" data-level="05">
+                        <div class="level-marker" aria-hidden="true"><span>05</span></div>
+                        <div class="level-card-inner">
+                            <p class="level-label">LEVEL 05 <span>// WORLD BUILD</span></p>
+                            <h3>THE BUILDER</h3>
+                            <p>
+                                The builds grew: Convertify, StreetVision AI, an e-commerce store, and a gym
+                                experience. Each project added another layer to the toolkit and another problem solved.
+                            </p>
+                            <div class="level-tags"><span>REACT</span><span>TAILWIND</span><span>SUPABASE</span></div>
+                        </div>
+                    </article>
+
+                    <article class="level-card reveal" data-level="06">
+                        <div class="level-marker" aria-hidden="true"><span>06</span></div>
+                        <div class="level-card-inner">
+                            <p class="level-label">LEVEL 06 <span>// NOW PLAYING</span></p>
+                            <h3>CURRENT LEVEL</h3>
+                            <p>
+                                Front-end developer focused on clean, responsive, user-centric work.
+                                The current loadout includes React, Tailwind CSS, PHP, Python and C++ — still levelling up.
+                            </p>
+                            <div class="level-tags"><span>FRONT-END</span><span>REACT</span><span>GROWTH</span></div>
+                        </div>
+                    </article>
+
+                    <article class="final-level reveal">
+                        <div class="final-level-mark" aria-hidden="true">FIN</div>
+                        <div class="final-level-copy">
+                            <p class="level-label">FINAL LEVEL <span>// UNLOCKED</span></p>
+                            <h3>THE NEXT CHAPTER</h3>
+                            <p>
+                                The next chapter is not written yet. It could be a new product, a collaboration,
+                                or your project. The controller is yours.
+                            </p>
+                            <a href="#contact" class="text-link">OPEN THE NEXT LEVEL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+                </div>
             </div>
         </section>
 
-        <!-- About -->
-        <section id="about" class="section reveal">
-            <div class="section-head">
-                <span class="section-tag">About</span>
-                <h2 class="section-title">About <span>Me</span></h2>
-                <p class="section-desc">
-                    Front-End developer and designer passionate about building innovative solutions
-                    that make a difference. Specializing in modern web technologies and user-centric design.
-                </p>
+        <!-- ===== PROJECT ARCADE ===== -->
+        <section id="arcade" class="section section-arcade" aria-labelledby="arcadeTitle">
+            <div class="section-intro reveal">
+                <div class="section-index">
+                    <span class="section-num">02</span>
+                    <span class="section-label">ARCADE</span>
+                </div>
+                <div class="section-heading">
+                    <p class="section-kicker">FOUR WORLDS. FOUR BUILDS.</p>
+                    <h2 id="arcadeTitle" class="section-title">SELECT YOUR<br><span>NEXT WORLD.</span></h2>
+                    <p class="section-desc">
+                        Open a project file to see what was made, how it works, and where to find it.
+                        Every build starts with a real problem and ends with something you can use.
+                    </p>
+                </div>
             </div>
 
-            <div class="stats">
-                <div class="stat reveal"><span class="stat-num" data-count="12">0</span><span class="stat-plus">+</span><p>Projects completed</p></div>
-                <div class="stat reveal"><span class="stat-num" data-count="1">0</span><span class="stat-plus">+</span><p>Year experience</p></div>
-                <div class="stat reveal"><span class="stat-num" data-count="11">0</span><span class="stat-plus">+</span><p>Technologies</p></div>
+            <div class="arcade-viewport">
+                <div class="project-grid">
+                <article class="project-card reveal" data-project-card="convertify" style="--card-accent: #5ef2ff; --card-accent-rgb: 94 242 255;">
+                    <div class="project-media">
+                        <img src="./projects/convertify.jpg" alt="Convertify digital tools platform interface preview" loading="lazy" width="1000" height="667" />
+                        <span class="project-shade" aria-hidden="true"></span>
+                        <span class="project-scan" aria-hidden="true"></span>
+                        <span class="project-number" aria-hidden="true">01</span>
+                        <span class="project-state"><i aria-hidden="true"></i> LIVE</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-meta"><span>WEB APP</span><span>PRODUCTIVITY</span></div>
+                        <h3>CONVERTIFY</h3>
+                        <p>An all-in-one digital tools platform for file conversion, productivity, and developer utilities.</p>
+                        <div class="project-vitals"><span>REACT</span><span>TAILWIND</span><span>SUPABASE</span></div>
+                        <div class="project-actions">
+                            <button class="link-btn project-open" type="button" data-project="convertify">OPEN FILE <i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
+                            <a class="link-btn" href="https://convertivy.lovable.app/" target="_blank" rel="noopener">LIVE <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="link-btn" href="https://github.com/Youssef-Abdallah951/convertivy-9379ffa1.git" target="_blank" rel="noopener">CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal" data-project-card="streetvision" style="--card-accent: #6aa8ff; --card-accent-rgb: 106 168 255;">
+                    <div class="project-media">
+                        <img src="./projects/streetvision.jpg" alt="StreetVision AI civic reporting platform interface preview" loading="lazy" width="1000" height="667" />
+                        <span class="project-shade" aria-hidden="true"></span>
+                        <span class="project-scan" aria-hidden="true"></span>
+                        <span class="project-number" aria-hidden="true">02</span>
+                        <span class="project-state"><i aria-hidden="true"></i> LIVE</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-meta"><span>CIVIC TECH</span><span>REAL-TIME DATA</span></div>
+                        <h3>STREETVISION AI</h3>
+                        <p>A smart platform for reporting, tracking, and managing real-world street and infrastructure problems using real-time data.</p>
+                        <div class="project-vitals"><span>REACT</span><span>LEAFLET</span><span>SUPABASE</span></div>
+                        <div class="project-actions">
+                            <button class="link-btn project-open" type="button" data-project="streetvision">OPEN FILE <i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
+                            <a class="link-btn" href="https://street-vision-ai.vercel.app/" target="_blank" rel="noopener">LIVE <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="link-btn" href="https://github.com/Youssef-Abdallah951/Street-Vision-Ai.git" target="_blank" rel="noopener">CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal" data-project-card="ecommerce" style="--card-accent: #8b5cf6; --card-accent-rgb: 139 92 246;">
+                    <div class="project-media">
+                        <img src="./projects/ecommerce.jpg" alt="S-Shop e-commerce platform interface preview" loading="lazy" width="1000" height="667" />
+                        <span class="project-shade" aria-hidden="true"></span>
+                        <span class="project-scan" aria-hidden="true"></span>
+                        <span class="project-number" aria-hidden="true">03</span>
+                        <span class="project-state"><i aria-hidden="true"></i> LIVE</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-meta"><span>E-COMMERCE</span><span>SHOPPING</span></div>
+                        <h3>E-COMMERCE</h3>
+                        <p>A modern e-commerce platform with a clean shopping experience, product catalog, and checkout flow.</p>
+                        <div class="project-vitals"><span>HTML</span><span>BOOTSTRAP</span><span>JAVASCRIPT</span></div>
+                        <div class="project-actions">
+                            <button class="link-btn project-open" type="button" data-project="ecommerce">OPEN FILE <i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
+                            <a class="link-btn" href="https://youssef-abdallah951.github.io/e-commerce/" target="_blank" rel="noopener">LIVE <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="link-btn" href="https://github.com/Youssef-Abdallah951/e-commerce.git" target="_blank" rel="noopener">CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal" data-project-card="gym" style="--card-accent: #6effc0; --card-accent-rgb: 110 255 192;">
+                    <div class="project-media">
+                        <img src="./projects/gym.jpg" alt="Gym training experience website interface preview" loading="lazy" width="1000" height="667" />
+                        <span class="project-shade" aria-hidden="true"></span>
+                        <span class="project-scan" aria-hidden="true"></span>
+                        <span class="project-number" aria-hidden="true">04</span>
+                        <span class="project-state"><i aria-hidden="true"></i> LIVE</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-meta"><span>FITNESS</span><span>EXPERIENCE</span></div>
+                        <h3>GYM</h3>
+                        <p>A premium training experience designed for those who demand excellence.</p>
+                        <div class="project-vitals"><span>HTML</span><span>CSS</span><span>JAVASCRIPT</span></div>
+                        <div class="project-actions">
+                            <button class="link-btn project-open" type="button" data-project="gym">OPEN FILE <i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
+                            <a class="link-btn" href="https://youssef-abdallah951.github.io/Youssef-abdallah-gym/" target="_blank" rel="noopener">LIVE <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="link-btn" href="https://github.com/Youssef-Abdallah951/Youssef-abdallah-gym.git" target="_blank" rel="noopener">CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+                </div>
+                <div class="arcade-scrollbar" aria-hidden="true"><span></span></div>
             </div>
 
-            <div class="skills">
-                <article class="skill-card reveal">
-                    <div class="skill-icon"><i class="fa-solid fa-desktop"></i></div>
-                    <h3>Front-End</h3>
-                    <div class="tags">
-                        <span>HTML / CSS</span><span>JavaScript</span><span>Bootstrap</span><span>Tailwind CSS</span><span>React.js</span>
+            <template id="details-convertify">
+                <div class="project-dialog-grid">
+                    <div class="project-dialog-media">
+                        <img src="./projects/convertify.jpg" alt="Convertify interface" width="1000" height="667" />
+                    </div>
+                    <div class="project-dialog-copy">
+                        <p class="modal-kicker">PROJECT 01 // WEB APP</p>
+                        <h3>CONVERTIFY</h3>
+                        <p>An all-in-one digital tools platform for file conversion, productivity, and developer utilities — built for students, creators, developers and everyday users.</p>
+                        <h4>WHAT IT DOES</h4>
+                        <ul class="feature-list">
+                            <li>Study timer, JSON formatter and unit converter</li>
+                            <li>File-to-link, QR code generation and image compression</li>
+                            <li>User authentication, credits, balances and admin approval</li>
+                            <li>PWA installation plus Android and iOS via Capacitor</li>
+                        </ul>
+                        <h4>ARSENAL</h4>
+                        <div class="chip-row"><span>React</span><span>TypeScript</span><span>Vite</span><span>Tailwind CSS</span><span>Supabase</span><span>Capacitor</span></div>
+                        <div class="modal-actions">
+                            <a class="btn btn-primary" href="https://convertivy.lovable.app/" target="_blank" rel="noopener">LIVE DEMO <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="btn btn-ghost" href="https://github.com/Youssef-Abdallah951/convertivy-9379ffa1.git" target="_blank" rel="noopener">SOURCE CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template id="details-streetvision">
+                <div class="project-dialog-grid">
+                    <div class="project-dialog-media">
+                        <img src="./projects/streetvision.jpg" alt="StreetVision AI interface" width="1000" height="667" />
+                    </div>
+                    <div class="project-dialog-copy">
+                        <p class="modal-kicker">PROJECT 02 // CIVIC TECH</p>
+                        <h3>STREETVISION AI</h3>
+                        <p>A smart platform for reporting, tracking, and managing real-world street and infrastructure problems using real-time data.</p>
+                        <h4>WHAT IT DOES</h4>
+                        <ul class="feature-list">
+                            <li>Citizen reports with photos, descriptions, severity and location</li>
+                            <li>Interactive map, clustering and heat layers for live report data</li>
+                            <li>Admin dashboard for review, status updates and resolution</li>
+                            <li>Authentication, storage, database and RLS through Supabase</li>
+                        </ul>
+                        <h4>ARSENAL</h4>
+                        <div class="chip-row"><span>React</span><span>TypeScript</span><span>Vite</span><span>Tailwind CSS</span><span>Leaflet</span><span>Supabase</span><span>Recharts</span></div>
+                        <div class="modal-actions">
+                            <a class="btn btn-primary" href="https://street-vision-ai.vercel.app/" target="_blank" rel="noopener">LIVE DEMO <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="btn btn-ghost" href="https://github.com/Youssef-Abdallah951/Street-Vision-Ai.git" target="_blank" rel="noopener">SOURCE CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template id="details-ecommerce">
+                <div class="project-dialog-grid">
+                    <div class="project-dialog-media">
+                        <img src="./projects/ecommerce.jpg" alt="E-commerce interface" width="1000" height="667" />
+                    </div>
+                    <div class="project-dialog-copy">
+                        <p class="modal-kicker">PROJECT 03 // E-COMMERCE</p>
+                        <h3>E-COMMERCE</h3>
+                        <p>A modern e-commerce platform with a clean shopping experience, product catalog, and checkout flow.</p>
+                        <h4>WHAT IT DOES</h4>
+                        <ul class="feature-list">
+                            <li>Product listing and dedicated product detail pages</li>
+                            <li>Add to cart, update quantities and remove items</li>
+                            <li>Clear pricing and a focused shopping experience</li>
+                            <li>Responsive layout across desktop, tablet and mobile</li>
+                        </ul>
+                        <h4>ARSENAL</h4>
+                        <div class="chip-row"><span>HTML5</span><span>CSS3</span><span>Bootstrap</span><span>JavaScript</span></div>
+                        <div class="modal-actions">
+                            <a class="btn btn-primary" href="https://youssef-abdallah951.github.io/e-commerce/" target="_blank" rel="noopener">LIVE DEMO <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="btn btn-ghost" href="https://github.com/Youssef-Abdallah951/e-commerce.git" target="_blank" rel="noopener">SOURCE CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template id="details-gym">
+                <div class="project-dialog-grid">
+                    <div class="project-dialog-media">
+                        <img src="./projects/gym.jpg" alt="Gym interface" width="1000" height="667" />
+                    </div>
+                    <div class="project-dialog-copy">
+                        <p class="modal-kicker">PROJECT 04 // FITNESS</p>
+                        <h3>GYM</h3>
+                        <p>A premium training experience designed for those who demand excellence.</p>
+                        <h4>WHAT IT DOES</h4>
+                        <ul class="feature-list">
+                            <li>Modern home section with a strong fitness identity</li>
+                            <li>Training programs, gym services and trainer profiles</li>
+                            <li>Membership plans and a direct contact section</li>
+                            <li>Responsive layout with smooth scrolling and interactive elements</li>
+                        </ul>
+                        <h4>ARSENAL</h4>
+                        <div class="chip-row"><span>HTML5</span><span>CSS3</span><span>JavaScript</span></div>
+                        <div class="modal-actions">
+                            <a class="btn btn-primary" href="https://youssef-abdallah951.github.io/Youssef-abdallah-gym/" target="_blank" rel="noopener">LIVE DEMO <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a class="btn btn-ghost" href="https://github.com/Youssef-Abdallah951/Youssef-abdallah-gym.git" target="_blank" rel="noopener">SOURCE CODE <i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </section>
+
+        <!-- ===== ARSENAL ===== -->
+        <section id="arsenal" class="section section-arsenal" aria-labelledby="arsenalTitle">
+            <div class="section-intro reveal">
+                <div class="section-index">
+                    <span class="section-num">03</span>
+                    <span class="section-label">ARSENAL</span>
+                </div>
+                <div class="section-heading">
+                    <p class="section-kicker">THE CURRENT LOADOUT</p>
+                    <h2 id="arsenalTitle" class="section-title">THE DEVELOPER<br><span>ARSENAL.</span></h2>
+                    <p class="section-desc">
+                        The tools currently equipped. No fake proficiency bars — just the stack
+                        I actually build with, grouped by where it does its work.
+                    </p>
+                </div>
+            </div>
+
+            <div class="arsenal-grid">
+                <article class="arsenal-card reveal" style="--card-accent: #5ef2ff; --card-accent-rgb: 94 242 255;">
+                    <div class="arsenal-head">
+                        <span class="arsenal-icon"><i class="fa-solid fa-display" aria-hidden="true"></i></span>
+                        <span class="arsenal-count">05</span>
+                    </div>
+                    <h3>FRONTEND</h3>
+                    <p>The interface layer. Structure, responsive systems, motion and component thinking.</p>
+                    <div class="tech-grid">
+                        <span class="tech"><i class="fa-brands fa-html5" aria-hidden="true"></i><span>HTML / CSS</span></span>
+                        <span class="tech"><i class="fa-brands fa-js" aria-hidden="true"></i><span>JavaScript</span></span>
+                        <span class="tech"><i class="fa-brands fa-bootstrap" aria-hidden="true"></i><span>Bootstrap</span></span>
+                        <span class="tech"><span class="tech-glyph" aria-hidden="true">TW</span><span>Tailwind CSS</span></span>
+                        <span class="tech"><i class="fa-brands fa-react" aria-hidden="true"></i><span>React.js</span></span>
                     </div>
                 </article>
-                <article class="skill-card reveal">
-                    <div class="skill-icon"><i class="fas fa-database"></i></div>
-                    <h3>Back-End</h3>
-                    <div class="tags">
-                        <span style="text-transform: uppercase;">php</span>
+
+                <article class="arsenal-card reveal" style="--card-accent: #8b5cf6; --card-accent-rgb: 139 92 246;">
+                    <div class="arsenal-head">
+                        <span class="arsenal-icon"><i class="fa-solid fa-server" aria-hidden="true"></i></span>
+                        <span class="arsenal-count">01</span>
+                    </div>
+                    <h3>BACKEND</h3>
+                    <p>The server-side layer. Logic, data and the parts users do not usually see.</p>
+                    <div class="tech-grid">
+                        <span class="tech"><i class="fa-brands fa-php" aria-hidden="true"></i><span>PHP</span></span>
                     </div>
                 </article>
-                <article class="skill-card reveal">
-                    <div class="skill-icon"><i class="fas fa-code"></i></div>
-                    <h3>Programming</h3>
-                    <div class="tags"><span>Python</span><span>C++</span></div>
+
+                <article class="arsenal-card reveal" style="--card-accent: #6effc0; --card-accent-rgb: 110 255 192;">
+                    <div class="arsenal-head">
+                        <span class="arsenal-icon"><i class="fa-solid fa-terminal" aria-hidden="true"></i></span>
+                        <span class="arsenal-count">02</span>
+                    </div>
+                    <h3>PROGRAMMING</h3>
+                    <p>The problem-solving layer. Scripting, algorithms and fundamentals beyond the browser.</p>
+                    <div class="tech-grid">
+                        <span class="tech"><i class="fa-brands fa-python" aria-hidden="true"></i><span>Python</span></span>
+                        <span class="tech"><span class="tech-glyph" aria-hidden="true">C++</span><span>C++</span></span>
+                    </div>
                 </article>
-                <article class="skill-card reveal">
-                    <div class="skill-icon"><i class="fas fa-screwdriver-wrench"></i></div>
-                    <h3>Tools</h3>
-                    <div class="tags"><span>Git</span><span>GitHub</span><span>VS Code</span></div>
+
+                <article class="arsenal-card reveal" style="--card-accent: #ffd166; --card-accent-rgb: 255 209 102;">
+                    <div class="arsenal-head">
+                        <span class="arsenal-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
+                        <span class="arsenal-count">03</span>
+                    </div>
+                    <h3>TOOLS</h3>
+                    <p>The workflow layer. Version control, collaboration and the daily build environment.</p>
+                    <div class="tech-grid">
+                        <span class="tech"><i class="fa-brands fa-git-alt" aria-hidden="true"></i><span>Git</span></span>
+                        <span class="tech"><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span></span>
+                        <span class="tech"><span class="tech-glyph" aria-hidden="true">VS</span><span>VS Code</span></span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="arsenal-note reveal">
+                <span class="arsenal-note-label">SIGNAL CHECK</span>
+                <p>Every technology here appears in the work or the current learning path. No invented levels, no padded résumé.</p>
+            </div>
+        </section>
+
+        <!-- ===== ACHIEVEMENTS ===== -->
+        <section id="achievements" class="section section-achievements" aria-labelledby="achievementsTitle">
+            <div class="section-intro reveal">
+                <div class="section-index">
+                    <span class="section-num">04</span>
+                    <span class="section-label">ACHIEVEMENTS</span>
+                </div>
+                <div class="section-heading">
+                    <p class="section-kicker">NINE FILES UNLOCKED</p>
+                    <h2 id="achievementsTitle" class="section-title">CREDENTIALS<br><span>UNLOCKED.</span></h2>
+                    <p class="section-desc">
+                        Courses, programs and contests completed along the way.
+                        Every card opens a preview, and every original certificate is one click away.
+                    </p>
+                </div>
+            </div>
+
+            <div class="achievement-bar reveal">
+                <div class="achievement-status"><span class="status-dot"></span> 09 / 09 UNLOCKED</div>
+                <div class="achievement-meter" aria-hidden="true"><span></span></div>
+                <span class="achievement-hint">SELECT A FILE TO INSPECT</span>
+            </div>
+
+            <div class="cert-grid">
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="01"
+                        data-cert-title="HTML Essentials"
+                        data-cert-issuer="Cisco Networking Academy"
+                        data-cert-date="16 Jul 2026"
+                        data-cert-id="dfe80e31-f552-402d-b09f-c38e45a13064"
+                        data-cert-type="pdf"
+                        data-cert-file="./HTML.pdf"
+                        data-cert-image="./images/thumbs/html.jpg"
+                        aria-label="Preview HTML Essentials certificate from Cisco Networking Academy">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/html.jpg" alt="HTML Essentials certificate" loading="lazy" width="900" height="610" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>CISCO NETWORKING ACADEMY</span><span>16 JUL 2026</span></p>
+                            <h3>HTML Essentials</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="02"
+                        data-cert-title="Web Development Fundamentals"
+                        data-cert-issuer="IBM SkillsBuild"
+                        data-cert-date="04 Jun 2026"
+                        data-cert-id="Credly verified"
+                        data-cert-verify="https://www.credly.com/badges/74eead8b-5ef3-4198-84ab-4001d69f0f4f"
+                        data-cert-type="pdf"
+                        data-cert-file="./IBMDesign20260604-31-88naku.pdf"
+                        data-cert-image="./images/thumbs/ibm.jpg"
+                        aria-label="Preview Web Development Fundamentals certificate from IBM SkillsBuild">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/ibm.jpg" alt="Web Development Fundamentals certificate" loading="lazy" width="703" height="542" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>IBM SKILLSBUILD</span><span>04 JUN 2026</span></p>
+                            <h3>Web Development Fundamentals</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="03"
+                        data-cert-title="Python Essentials 1"
+                        data-cert-issuer="Cisco Networking Academy"
+                        data-cert-date="05 Apr 2025"
+                        data-cert-type="pdf"
+                        data-cert-file="./python.pdf"
+                        data-cert-image="./images/thumbs/python.jpg"
+                        aria-label="Preview Python Essentials 1 certificate from Cisco Networking Academy">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/python.jpg" alt="Python Essentials 1 certificate" loading="lazy" width="820" height="559" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>CISCO NETWORKING ACADEMY</span><span>05 APR 2025</span></p>
+                            <h3>Python Essentials 1</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="04"
+                        data-cert-title="JavaScript Essentials 1"
+                        data-cert-issuer="Cisco Networking Academy"
+                        data-cert-date="22 Jan 2026"
+                        data-cert-type="pdf"
+                        data-cert-file="./js.pdf"
+                        data-cert-image="./images/thumbs/js.jpg"
+                        aria-label="Preview JavaScript Essentials 1 certificate from Cisco Networking Academy">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/js.jpg" alt="JavaScript Essentials 1 certificate" loading="lazy" width="826" height="547" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>CISCO NETWORKING ACADEMY</span><span>22 JAN 2026</span></p>
+                            <h3>JavaScript Essentials 1</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="05"
+                        data-cert-title="C++ Essentials 1"
+                        data-cert-issuer="Cisco Networking Academy"
+                        data-cert-date="24 Jan 2026"
+                        data-cert-type="pdf"
+                        data-cert-file="./C++.pdf"
+                        data-cert-image="./images/thumbs/cpp.jpg"
+                        aria-label="Preview C++ Essentials 1 certificate from Cisco Networking Academy">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/cpp.jpg" alt="C++ Essentials 1 certificate" loading="lazy" width="827" height="557" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>CISCO NETWORKING ACADEMY</span><span>24 JAN 2026</span></p>
+                            <h3>C++ Essentials 1</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="06"
+                        data-cert-title="SIC"
+                        data-cert-issuer="inno Space"
+                        data-cert-date="2026"
+                        data-cert-type="pdf"
+                        data-cert-file="./SIC_certificate.pdf"
+                        data-cert-image="./images/thumbs/sic.jpg"
+                        aria-label="Preview SIC certificate from inno Space">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/sic.jpg" alt="SIC certificate from inno Space" loading="lazy" width="801" height="571" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>INNO SPACE</span><span>2026</span></p>
+                            <h3>SIC</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="07"
+                        data-cert-title="IEEE IC-SIT'2026"
+                        data-cert-issuer="IC-SIT'2026"
+                        data-cert-date="2026"
+                        data-cert-type="image"
+                        data-cert-file="./images/IEEE.jfif"
+                        data-cert-image="./images/thumbs/ieee-icsit.jpg"
+                        aria-label="Preview IEEE IC-SIT 2026 certificate">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/ieee-icsit.jpg" alt="IEEE IC-SIT 2026 certificate" loading="lazy" width="900" height="675" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>IC-SIT&apos;2026</span><span>2026</span></p>
+                            <h3>IEEE IC-SIT&apos;2026</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="08"
+                        data-cert-title="IEEE SSCS"
+                        data-cert-issuer="IEEE Solid-State Circuits Society"
+                        data-cert-date="2026"
+                        data-cert-note="2026 IEEE SSCS Arduino Contest — certificate of participation."
+                        data-cert-type="pdf"
+                        data-cert-file="./SSCS.pdf"
+                        data-cert-image="./images/thumbs/ieee-sscs.jpg"
+                        aria-label="Preview IEEE SSCS certificate">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/ieee-sscs.jpg" alt="IEEE SSCS certificate" loading="lazy" width="900" height="636" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>IEEE SSCS</span><span>2026</span></p>
+                            <h3>IEEE SSCS</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </article>
+
+                <article class="cert-card reveal">
+                    <button class="cert-open" type="button"
+                        data-cert-index="09"
+                        data-cert-title="SBS"
+                        data-cert-issuer="Shbab Btsad Shbab (SBS)"
+                        data-cert-date="Sept 2026"
+                        data-cert-id="SBS-609-2604"
+                        data-cert-note="Participation in Season 6 as a Technologist Committee Member."
+                        data-cert-type="pdf"
+                        data-cert-file="./SBS_Cer.pdf"
+                        data-cert-image="./images/thumbs/sbs.jpg"
+                        aria-label="Preview SBS certificate from Shbab Btsad Shbab">
+                        <div class="cert-media">
+                            <img src="./images/thumbs/sbs.jpg" alt="SBS certificate" loading="lazy" width="900" height="637" />
+                            <span class="cert-shade" aria-hidden="true"></span>
+                            <span class="cert-unlocked"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> UNLOCKED</span>
+                            <span class="cert-scan" aria-hidden="true"></span>
+                        </div>
+                        <div class="cert-body">
+                            <p class="cert-meta"><span>SBS</span><span>SEPT 2026</span></p>
+                            <h3>SBS</h3>
+                            <span class="cert-link">VIEW CREDENTIAL <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
                 </article>
             </div>
         </section>
 
-        <!-- Projects -->
-        <section id="project" class="section reveal">
-            <div class="section-head">
-                <span class="section-tag">Work</span>
-                <h2 class="section-title">My <span>Projects</span></h2>
-                <p class="section-desc">
-                    Explore my portfolio of web applications and design projects.
-                    Each one represents a unique challenge and a step forward in my journey.
-                </p>
+        <!-- ===== WORKFLOW ===== -->
+        <section id="process" class="section section-process" aria-labelledby="processTitle">
+            <div class="section-intro reveal">
+                <div class="section-index">
+                    <span class="section-num">05</span>
+                    <span class="section-label">PROCESS</span>
+                </div>
+                <div class="section-heading">
+                    <p class="section-kicker">THE DEVELOPER WORKFLOW</p>
+                    <h2 id="processTitle" class="section-title">ONE ROAD.<br><span>SEVEN STEPS.</span></h2>
+                    <p class="section-desc">
+                        A clear route from first contact to final polish. Every project travels
+                        the same road — the details change, the standard does not.
+                    </p>
+                </div>
             </div>
 
-            <div class="projects">
-                <article class="project-card reveal">
-                    <div class="project-top">
-                        <span class="project-chip">Web</span>
-                        <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
-                    </div>
-                    <h3>Convertify</h3>
-                        <p>An all-in-one digital tools platform for file conversion, productivity, and developer utilities.</p>                    <div class="project-links">
-                        <a href="https://convertivy.lovable.app/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Live</a>
-                        <a href="https://github.com/Youssef-Abdallah951/convertivy-9379ffa1.git" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code</a>
-                    </div>
-                </article>
-                <article class="project-card reveal">
-                    <div class="project-top">
-                        <span class="project-chip">Web</span>
-                        <i class="fa-solid fa-seedling" aria-hidden="true"></i>
-                    </div>
-                    <h3>Street-Vision AI</h3>
-                    <p>  StreetVision AI is a smart platform for reporting, tracking, and managingreal-world street and infrastructure problems using real-time data.</p>
-                    <div class="project-links">
-                        <a href="https://street-vision-ai.vercel.app/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Live</a>
-                        <a href="https://github.com/Youssef-Abdallah951/Street-Vision-Ai.git" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code</a>
-                    </div>
-                </article>
-                
-                <article class="project-card reveal">
-                    <div class="project-top">
-                        <span class="project-chip">Web</span>
-                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                    </div>
-                    <h3>E-commerece</h3>
-                    <p>A modern e-commerce platform with a clean shopping experience, product catalog, and secure checkout.</p>                    <div class="project-links">
-                        <a href="https://youssef-abdallah951.github.io/e-commerce/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Live</a>
-                        <a href="https://github.com/Youssef-Abdallah951/e-commerce.git" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code</a>
-                    </div>
-                </article>
-                <article class="project-card reveal">
-                    <div class="project-top">
-                        <span class="project-chip">Web</span>
-                        <i class="fa-solid fa-dumbbell" aria-hidden="true"></i>
-                    </div>
-                    <h3>Gym</h3>
-                    <p>A premium training experience designed for those who demand excellence.</p>                   
-                    <div class="project-links">
-                        <a href="https://youssef-abdallah951.github.io/Youssef-abdallah-gym/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Live</a>
-                        <a href="https://github.com/Youssef-Abdallah951/Youssef-abdallah-gym.git" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code</a>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <!-- Certificates -->
-        <section id="certificates" class="section reveal">
-            <div class="section-head">
-                <span class="section-tag">Achievements</span>
-                <h2 class="section-title">My <span>Certificates</span></h2>
-                <p class="section-desc">
-                    A selection of courses and programs I've completed to sharpen my craft
-                    and stay current with modern development practices.
-                </p>
-            </div>
-
-            <div class="certificates">
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/html.png" alt="Html Essentials" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>Html Essentials</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i> Cisco Networking Academy</p>
-                        <a class="cert-btn" href="./HTML.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/IBM.png" alt="Web Development Fundamentals" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>Web Development Fundamentals</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i> IBM-SkillsBuild</p>
-                        <a class="cert-btn" href="./IBMDesign20260604-31-88naku.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/python.png" alt="Python Programming certificate thumbnail" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2025</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>Python Essentials 1</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i>  Cisco Networking Academy</p>
-                        <a class="cert-btn" href="./python.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/js.png" alt="JavaScript Essentials 1" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>JavaScript Essentials 1</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i> Cisco Networking Academy</p>
-                        <a class="cert-btn" href="./js.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/C++.png" alt="C++ Essentials 1" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>C++ Essentials 1</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i> Cisco Networking Academy</p>
-                        <a class="cert-btn" href="./C++.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/SIC.png" alt="SIC Certificate" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>SIC</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i><span style="text-transform: uppercase;">inno</span>Space</p>
-                        <a class="cert-btn" href="./SIC_certificate.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/IEEE.jfif" alt="IEEE Certificate" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>IEEE</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i>IC-SIT'2026</p>
-                        <a class="cert-btn" href="./images/IEEE.jfif" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/SSCS-1.png" alt="SSCS Certificate" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>IEEE</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i>SSCS</p>
-                        <a class="cert-btn" href="./SSCS.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-
-                <article class="cert-card reveal">
-                    <div class="cert-thumb">
-                        <img src="./images/SBS_Cer-1.png" alt="SBS Certificate" loading="lazy" />
-                        <span class="cert-date"><i class="far fa-calendar"></i> 2026</span>
-                    </div>
-                    <div class="cert-body">
-                        <h3>SBS</h3>
-                        <p class="cert-org"><i class="fas fa-building-columns"></i>SBS</p>
-                        <a class="cert-btn" href="./SBS_Cer.pdf" target="_blank" rel="noopener">View Certificate <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
+            <div class="process-road" id="processRoad">
+                <div class="process-line" aria-hidden="true"><span class="process-line-fill"></span></div>
+                <ol class="process-list">
+                    <li class="process-step reveal" data-step="01">
+                        <div class="process-node" aria-hidden="true"><span>01</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 01</p>
+                            <h3>DISCOVER</h3>
+                            <p>Understand the goal, the audience and the constraints. Ask the questions that shape the build.</p>
+                        </div>
+                    </li>
+                    <li class="process-step reveal" data-step="02">
+                        <div class="process-node" aria-hidden="true"><span>02</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 02</p>
+                            <h3>PLAN</h3>
+                            <p>Turn the brief into a route: pages, components, content and the milestones that keep it moving.</p>
+                        </div>
+                    </li>
+                    <li class="process-step reveal" data-step="03">
+                        <div class="process-node" aria-hidden="true"><span>03</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 03</p>
+                            <h3>DESIGN</h3>
+                            <p>Compose the visual system — type, colour, spacing and motion — around the story the product needs to tell.</p>
+                        </div>
+                    </li>
+                    <li class="process-step reveal" data-step="04">
+                        <div class="process-node" aria-hidden="true"><span>04</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 04</p>
+                            <h3>DEVELOP</h3>
+                            <p>Build responsive, accessible interfaces with clean, reusable code that is easy to extend.</p>
+                        </div>
+                    </li>
+                    <li class="process-step reveal" data-step="05">
+                        <div class="process-node" aria-hidden="true"><span>05</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 05</p>
+                            <h3>TEST</h3>
+                            <p>Check every breakpoint, interaction and edge case before it ships. Fix what the real world finds.</p>
+                        </div>
+                    </li>
+                    <li class="process-step reveal" data-step="06">
+                        <div class="process-node" aria-hidden="true"><span>06</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 06</p>
+                            <h3>DEPLOY</h3>
+                            <p>Ship to production, verify the live build and keep the launch clean, fast and predictable.</p>
+                        </div>
+                    </li>
+                    <li class="process-step reveal" data-step="07">
+                        <div class="process-node" aria-hidden="true"><span>07</span></div>
+                        <div class="process-copy">
+                            <p class="process-tag">PHASE 07</p>
+                            <h3>IMPROVE</h3>
+                            <p>Measure, refine and add the details that turn a working site into a memorable one.</p>
+                        </div>
+                    </li>
+                </ol>
             </div>
         </section>
 
-        <!-- Contact -->
-        <section id="contact" class="section reveal">
-            <div class="section-head">
-                <span class="section-tag">Contact</span>
-                <h2 class="section-title">Get In <span>Touch</span></h2>
-                <p class="section-desc">
-                    Have a project in mind or just want to say hello? Fill out the form below
-                    or reach out through any of the contact methods.
+        <!-- ===== FINAL LEVEL / CONTACT ===== -->
+        <section id="contact" class="section section-contact" aria-labelledby="contactTitle">
+            <div class="contact-hero reveal">
+                <div class="section-index section-index-inline">
+                    <span class="section-num">06</span>
+                    <span class="section-label">NEXT LEVEL</span>
+                </div>
+                <p class="section-kicker">PLAYER 2 // YOUR TURN</p>
+                <h2 id="contactTitle" class="contact-title">YOUR NEXT<br><span>PROJECT</span><br>STARTS HERE.</h2>
+                <p class="contact-lede">
+                    I&apos;m open to internships, junior front-end roles, freelance builds and collaborations.
+                    If you have a project in mind, send the brief. I&apos;ll reply with the next move.
                 </p>
+                <div class="contact-socials">
+                    <a href="https://github.com/Youssef-Abdallah951" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i> GITHUB</a>
+                    <a href="https://www.linkedin.com/in/youssef-abdallah-5853b7379?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i> LINKEDIN</a>
+                    <a href="https://www.facebook.com/share/1JaL5Rab8q/" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i> FACEBOOK</a>
+                    <a href="https://wa.me/201202382205" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WHATSAPP</a>
+                </div>
             </div>
 
             <div class="contact-grid">
                 <div class="contact-info">
-                    <a class="info-card reveal" href="mailto:yb109324@gmail.com">
-                        <span class="info-icon"><i class="fas fa-envelope"></i></span>
-                        <div><h3>Email</h3><p>youssefabdallah.701@gmail.com</p></div>
-                    </a>
-                    <a class="info-card reveal" href="tel:01202382205">
-                        <span class="info-icon"><i class="fas fa-phone"></i></span>
-                        <div><h3>Phone</h3><p>01202382205</p></div>
+                    <div class="info-card reveal">
+                        <span class="info-icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+                        <div class="info-copy">
+                            <h3>EMAIL</h3>
+                            <a href="mailto:youssefabdallah.701@gmail.com">youssefabdallah.701@gmail.com</a>
+                            <a class="info-alt" href="mailto:yb109324@gmail.com">yb109324@gmail.com</a>
+                        </div>
+                    </div>
+                    <a class="info-card reveal" href="tel:+201202382205">
+                        <span class="info-icon"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+                        <div class="info-copy">
+                            <h3>PHONE</h3>
+                            <p>01202382205</p>
+                        </div>
                     </a>
                     <div class="info-card reveal">
-                        <span class="info-icon"><i class="fas fa-location-dot"></i></span>
-                        <div><h3>Location</h3><p>Alexandria, Egypt</p></div>
+                        <span class="info-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+                        <div class="info-copy">
+                            <h3>LOCATION</h3>
+                            <p>Alexandria, Egypt</p>
+                        </div>
+                    </div>
+
+                    <div class="player-two reveal">
+                        <div class="player-two-head">
+                            <span>PLAYER 2</span>
+                            <span class="player-two-status"><span class="status-dot"></span> READY</span>
+                        </div>
+                        <p class="player-two-line">AWAITING INPUT_</p>
+                        <div class="player-two-log">
+                            <span>&gt; quest_type: front-end / react / ui</span>
+                            <span>&gt; location: alexandria, egypt</span>
+                            <span>&gt; response: let&apos;s build</span>
+                        </div>
+                        <a href="#form" class="text-link">ACCEPT QUEST <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
                     </div>
                 </div>
 
                 <form id="form" class="form-card reveal" novalidate>
-                    <h3>Send Me a Message</h3>
+                    <div class="form-head">
+                        <div>
+                            <p class="modal-kicker">TRANSMISSION CONSOLE</p>
+                            <h3>SEND A MESSAGE</h3>
+                        </div>
+                        <span class="form-status-light" aria-hidden="true"></span>
+                    </div>
+                    <p class="form-intro">Tell me what you are building, what you need, or just say hello.</p>
+
                     <div class="field">
                         <label for="name">Name <span>*</span></label>
-                        <input type="text" id="name" placeholder="Your Name" autocomplete="name" />
-                        <p class="err" id="r_name"></p>
+                        <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" aria-describedby="r_name" />
+                        <p class="err" id="r_name" aria-live="polite"></p>
                     </div>
                     <div class="field">
                         <label for="email">Email <span>*</span></label>
-                        <input type="email" id="email" placeholder="your.email@example.com" autocomplete="email" />
-                        <p class="err" id="r_mail"></p>
+                        <input type="email" id="email" name="email" placeholder="your.email@example.com" autocomplete="email" aria-describedby="r_mail" />
+                        <p class="err" id="r_mail" aria-live="polite"></p>
                     </div>
                     <div class="field">
                         <label for="subject">Subject <span>*</span></label>
-                        <input type="text" id="subject" placeholder="What is this about?" />
-                        <p class="err" id="r_subject"></p>
+                        <input type="text" id="subject" name="subject" placeholder="What is this about?" aria-describedby="r_subject" />
+                        <p class="err" id="r_subject" aria-live="polite"></p>
                     </div>
                     <div class="field">
                         <label for="message">Message <span>*</span></label>
-                        <textarea id="message" rows="5" placeholder="Tell me about your project..."></textarea>
-                        <p class="err" id="r_message"></p>
+                        <textarea id="message" name="message" rows="5" placeholder="Tell me about your project..." aria-describedby="r_message"></textarea>
+                        <p class="err" id="r_message" aria-live="polite"></p>
                     </div>
-                    <button id="sendBtn" class="btn btn-primary btn-block">Send Message</button>
-                    <p class="form-success" id="formSuccess">Thanks! Your message has been sent.</p>
+
+                    <button id="sendBtn" class="btn btn-primary btn-block" type="submit">SEND TRANSMISSION <i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+                    <p class="form-success" id="formSuccess" role="status" aria-live="polite"></p>
+                    <p class="form-note">Messages are delivered through EmailJS. No data is stored on this site.</p>
                 </form>
             </div>
         </section>
     </main>
 
-    <footer>
+    <!-- ===== FOOTER ===== -->
+    <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <a href="#home" class="brand">
-                    <span class="brand-badge">Y</span>
-                    <span class="brand-text">Portfolio</span>
+                <a href="#home" class="brand" aria-label="Youssef.EXE — back to top">
+                    <span class="brand-mark">Y</span>
+                    <span class="brand-copy">
+                        <strong>YOUSSEF<span>.EXE</span></strong>
+                        <small>FRONT-END / PLAYER 01</small>
+                    </span>
                 </a>
-                <p>Building thoughtful, responsive web experiences.</p>
-            </div>
-            <div class="footer-col">
-                <h2>Quick Links</h2>
-                <a href="#home">Home</a>
-                <a href="#about">About</a>
-                <a href="#project">Projects</a>
-                <a href="#certificates">Certificates</a>
-                <a href="#contact">Contact</a>
-            </div>
-            <div class="footer-col">
-                <h2>Connect</h2>
+                <p>Building thoughtful, responsive web experiences — one level at a time.</p>
                 <div class="footer-socials">
-                    <a href="https://www.facebook.com/share/1JaL5Rab8q/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.linkedin.com/in/youssef-abdallah-5853b7379?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="https://github.com/Youssef-Abdallah951" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                    <a href="https://wa.me/201202382205" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://github.com/Youssef-Abdallah951" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                    <a href="https://www.linkedin.com/in/youssef-abdallah-5853b7379?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+                    <a href="https://www.facebook.com/share/1JaL5Rab8q/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                    <a href="https://wa.me/201202382205" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
                 </div>
+            </div>
+            <div class="footer-col">
+                <h2>LEVEL SELECT</h2>
+                <a href="#origin">01 / Origin</a>
+                <a href="#arcade">02 / Arcade</a>
+                <a href="#arsenal">03 / Arsenal</a>
+                <a href="#achievements">04 / Achievements</a>
+                <a href="#process">05 / Process</a>
+                <a href="#contact">06 / Contact</a>
+            </div>
+            <div class="footer-col">
+                <h2>PLAYER INFO</h2>
+                <a href="mailto:youssefabdallah.701@gmail.com">youssefabdallah.701@gmail.com</a>
+                <a href="tel:+201202382205">01202382205</a>
+                <span>Alexandria, Egypt</span>
+                <a href="https://github.com/Youssef-Abdallah951" target="_blank" rel="noopener">github.com/Youssef-Abdallah951</a>
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2026 Youssef Abdallah. All rights reserved.</p>
+            <p>&copy; 2026 YOUSSEF ABDALLAH. ALL RIGHTS RESERVED.</p>
+            <p>DESIGNED + BUILT BY YOUSSEF ABDALLAH · <span>PLAYER 1</span></p>
+            <a href="#home">BACK TO TOP <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
         </div>
     </footer>
+
+    <!-- ===== OVERLAYS / DIALOGS ===== -->
+    <div id="settingsOverlay" class="settings-overlay" hidden></div>
+    <aside id="settingsPanel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+        <div class="settings-head">
+            <div>
+                <p class="modal-kicker">SYSTEM CONFIG</p>
+                <h2 id="settingsTitle">Tune the world.</h2>
+            </div>
+            <button id="settingsClose" class="modal-close" type="button" aria-label="Close settings">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <p class="settings-sub">Small adjustments. Saved on this device.</p>
+
+        <div class="settings-group">
+            <span class="settings-label" id="colorLabel">ACCENT SIGNAL</span>
+            <div class="swatches" role="radiogroup" aria-labelledby="colorLabel">
+                <button type="button" class="swatch" role="radio" data-color="cyan" aria-checked="true" aria-label="Cyan" title="Cyan" style="--sw1: #5ef2ff; --sw2: #2f7bff;"><span class="swatch-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button>
+                <button type="button" class="swatch" role="radio" data-color="blue" aria-checked="false" aria-label="Blue" title="Blue" style="--sw1: #6aa8ff; --sw2: #355cff;"><span class="swatch-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button>
+                <button type="button" class="swatch" role="radio" data-color="violet" aria-checked="false" aria-label="Violet" title="Violet" style="--sw1: #b18cff; --sw2: #6c4dff;"><span class="swatch-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button>
+                <button type="button" class="swatch" role="radio" data-color="emerald" aria-checked="false" aria-label="Emerald" title="Emerald" style="--sw1: #6effc0; --sw2: #00b894;"><span class="swatch-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button>
+                <button type="button" class="swatch" role="radio" data-color="amber" aria-checked="false" aria-label="Amber" title="Amber" style="--sw1: #ffd166; --sw2: #ff8a3d;"><span class="swatch-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button>
+            </div>
+            <p class="swatch-name">SELECTED: <strong id="swatchName">CYAN</strong></p>
+        </div>
+
+        <div class="settings-group">
+            <span class="settings-label" id="ambientLabel">AMBIENT FX</span>
+            <div class="mode-toggle" role="group" aria-labelledby="ambientLabel">
+                <button type="button" id="ambientOn" class="mode-btn" aria-pressed="true">ON</button>
+                <button type="button" id="ambientOff" class="mode-btn" aria-pressed="false">OFF</button>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <span class="settings-label" id="motionLabel">MOTION</span>
+            <div class="mode-toggle" role="group" aria-labelledby="motionLabel">
+                <button type="button" id="motionFull" class="mode-btn" aria-pressed="true">FULL</button>
+                <button type="button" id="motionReduced" class="mode-btn" aria-pressed="false">CALM</button>
+            </div>
+        </div>
+
+        <button id="settingsReset" type="button" class="btn btn-ghost btn-block">RESET SYSTEM</button>
+    </aside>
+
+    <dialog id="projectDialog" class="modal" aria-labelledby="projectDialogLabel">
+        <div class="modal-shell">
+            <div class="modal-top">
+                <span class="modal-kicker" id="projectDialogLabel">PROJECT FILE</span>
+                <button class="modal-close" type="button" data-close-dialog="projectDialog" aria-label="Close project details">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="projectDialogBody"></div>
+        </div>
+    </dialog>
+
+    <dialog id="certDialog" class="modal cert-modal" aria-labelledby="certDialogTitle">
+        <div class="modal-shell">
+            <div class="modal-top">
+                <span class="modal-kicker" id="certDialogKicker">ACHIEVEMENT FILE</span>
+                <button class="modal-close" type="button" data-close-dialog="certDialog" aria-label="Close certificate preview">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="cert-dialog-grid">
+                <div class="cert-preview" id="certPreview"></div>
+                <div class="cert-dialog-copy">
+                    <p class="modal-kicker" id="certDialogIndex">UNLOCKED</p>
+                    <h2 id="certDialogTitle">Certificate</h2>
+                    <p class="cert-dialog-issuer" id="certDialogIssuer"></p>
+                    <dl class="cert-details">
+                        <div><dt>DATE</dt><dd id="certDialogDate"></dd></div>
+                        <div id="certDialogIdWrap"><dt>CREDENTIAL ID</dt><dd id="certDialogId"></dd></div>
+                    </dl>
+                    <p class="cert-dialog-note" id="certDialogNote"></p>
+                    <div class="modal-actions">
+                        <a class="btn btn-primary" id="certDialogOriginal" href="#" target="_blank" rel="noopener">OPEN ORIGINAL <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                        <a class="btn btn-ghost" id="certDialogVerify" href="#" target="_blank" rel="noopener" hidden>VERIFY CREDENTIAL <i class="fa-solid fa-shield-halved" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">
+        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+    <noscript>
+        <style>
+            .intro, #world, .fx-grid, .fx-scan, .fx-vignette, .fx-noise, .cursor-glow { display: none !important; }
+            .js .reveal, .js .boot-reveal, .js .hero-line > span { opacity: 1 !important; transform: none !important; }
+        </style>
+    </noscript>
+
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="vendor/gsap.min.js" defer></script>
+    <script src="vendor/ScrollTrigger.min.js" defer></script>
     <script src="script.js" defer></script>
+    <script>
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                if (!document.body.classList.contains("is-loaded")) {
+                    var intro = document.getElementById("intro");
+                    if (intro) { intro.classList.add("is-done"); intro.setAttribute("hidden", ""); }
+                    document.body.classList.remove("is-loading");
+                    document.body.classList.add("is-loaded");
+                }
+            }, 6000);
+        });
+    </script>
 </body>
 </html>
